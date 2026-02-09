@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Blox Fruits Version 10 LEGEND MODE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{--main:#ff0033;}
+body{
+margin:0;
+font-family:Segoe UI;
+background:#050014;
+color:white;
+transition:0.4s;
+}
+header{
+background:#12002a;
+padding:15px;
+text-align:center;
+box-shadow:0 0 20px var(--main);
+position:sticky;
+top:0;
+z-index:100;
+}
+h1{color:var(--main);text-shadow:0 0 15px var(--main);}
+button{
+padding:8px 15px;
+border:none;
+border-radius:12px;
+background:var(--main);
+color:white;
+cursor:pointer;
+margin:4px;
+}
+button:hover{transform:scale(1.1);}
+.card{
+background:#111;
+padding:12px;
+border-radius:15px;
+box-shadow:0 0 15px var(--main);
+margin:10px;
+transition:0.3s;
+}
+.card:hover{transform:scale(1.05);}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+gap:12px;
+}
+.section{padding:20px;}
+
+#loader{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:30px;
+color:var(--main);
+animation:fade 3s forwards;
+z-index:999;
+}
+@keyframes fade{
+0%{opacity:1;}
+90%{opacity:1;}
+100%{opacity:0;display:none;}
+}
+
+#loginBox{text-align:center;margin-top:80px;}
+#dashboard{display:none;}
+
+#xpBar,#bossBar{
+width:100%;
+background:#333;
+border-radius:10px;
+overflow:hidden;
+}
+#xpFill{height:20px;width:0%;background:lime;}
+#bossFill{height:20px;width:100%;background:red;}
+
+#popup{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.8);
+display:none;
+justify-content:center;
+align-items:center;
+}
+#popupContent{
+background:#111;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 20px var(--main);
+text-align:center;
+}
+
+.dark{background:black;color:#eee;}
+.badge{background:gold;color:black;padding:5px 10px;border-radius:10px;margin:5px;display:inline-block;}
+</style>
+</head>
+
+<body>
+
+<div id="loader">⚔️ Loading Version 10 LEGEND MODE...</div>
+
+<header>
+<h1>🔥 BLOX FRUITS VERSION 10 LEGEND MODE 🔥</h1>
+<button onclick="toggleDark()">🌙 Dark</button>
+<button onclick="setTheme('#ff0033')">🔴</button>
+<button onclick="setTheme('#00ccff')">🔵</button>
+<button onclick="setTheme('#9900ff')">🟣</button>
+</header>
+
+<div id="loginBox">
+<h2>Enter Player Name</h2>
+<input id="username" placeholder="Your name">
+<br><br>
+<button onclick="login()">Login</button>
+</div>
+
+<div id="dashboard">
+
+<div class="section">
+<h2>👤 Player Profile</h2>
+<div class="card">
+Name: <span id="playerName"></span><br><br>
+Level: <span id="level">1</span>
+<div id="xpBar"><div id="xpFill"></div></div>
+<button onclick="gainXP()">Gain XP</button>
+</div>
+</div>
+
+<div class="section">
+<h2>🏆 Achievements</h2>
+<div id="achievements" class="card">No achievements yet</div>
+</div>
+
+<div class="section">
+<h2>👹 Boss Fight</h2>
+<div class="card">
+Boss HP
+<div id="bossBar"><div id="bossFill"></div></div>
+<button onclick="attackBoss()">⚔ Attack Boss</button>
+</div>
+</div>
+
+<div class="section">
+<h2>🎒 Inventory</h2>
+<div id="inventory" class="card">Empty</div>
+</div>
+
+<div class="section">
+<h2>🔁 Fruit Trading</h2>
+<div class="card">
+<select id="tradeFruit">
+<option>Dragon</option><option>Kitsune</option><option>Dough</option><option>Leopard</option>
+<option>Light</option><option>Rocket</option><option>Spin</option>
+</select>
+<button onclick="trade()">Trade</button>
+<p id="tradeResult"></p>
+</div>
+</div>
+
+<div class="section">
+<h2>⭐ Favorite Fruits</h2>
+<div id="favorites"></div>
+</div>
+
+<div class="section">
+<input type="text" id="search" placeholder="Search fruit..." onkeyup="searchFruit()">
+<div>
+<button onclick="filterFruit('all')">All</button>
+<button onclick="filterFruit('mythical')">Mythical</button>
+<button onclick="filterFruit('legendary')">Legendary</button>
+<button onclick="filterFruit('rare')">Rare</button>
+<button onclick="filterFruit('common')">Common</button>
+</div>
+</div>
+
+<div class="section">
+<h2>🍇 ALL BLOX FRUITS (UPDATE 29)</h2>
+<div class="grid" id="fruitGrid">
+
+<!-- MYTHICAL -->
+<div class="card fruit mythical" onclick="showPopup('Dragon','Mythical')">Dragon</div>
+<div class="card fruit mythical" onclick="showPopup('Kitsune','Mythical')">Kitsune</div>
+<div class="card fruit mythical" onclick="showPopup('Leopard','Mythical')">Leopard</div>
+<div class="card fruit mythical" onclick="showPopup('Mammoth','Mythical')">Mammoth</div>
+<div class="card fruit mythical" onclick="showPopup('T-Rex','Mythical')">T-Rex</div>
+
+<!-- LEGENDARY -->
+<div class="card fruit legendary" onclick="showPopup('Dough','Legendary')">Dough</div>
+<div class="card fruit legendary" onclick="showPopup('Spirit','Legendary')">Spirit</div>
+<div class="card fruit legendary" onclick="showPopup('Control','Legendary')">Control</div>
+<div class="card fruit legendary" onclick="showPopup('Venom','Legendary')">Venom</div>
+<div class="card fruit legendary" onclick="showPopup('Shadow','Legendary')">Shadow</div>
+<div class="card fruit legendary" onclick="showPopup('Gravity','Legendary')">Gravity</div>
+<div class="card fruit legendary" onclick="showPopup('Blizzard','Legendary')">Blizzard</div>
+<div class="card fruit legendary" onclick="showPopup('Rumble','Legendary')">Rumble</div>
+<div class="card fruit legendary" onclick="showPopup('Portal','Legendary')">Portal</div>
+<div class="card fruit legendary" onclick="showPopup('Phoenix','Legendary')">Phoenix</div>
+<div class="card fruit legendary" onclick="showPopup('Sound','Legendary')">Sound</div>
+<div class="card fruit legendary" onclick="showPopup('Spider','Legendary')">Spider</div>
+<div class="card fruit legendary" onclick="showPopup('Love','Legendary')">Love</div>
+<div class="card fruit legendary" onclick="showPopup('Buddha','Legendary')">Buddha</div>
+
+<!-- RARE -->
+<div class="card fruit rare" onclick="showPopup('Quake','Rare')">Quake</div>
+<div class="card fruit rare" onclick="showPopup('Magma','Rare')">Magma</div>
+<div class="card fruit rare" onclick="showPopup('Light','Rare')">Light</div>
+<div class="card fruit rare" onclick="showPopup('Rubber','Rare')">Rubber</div>
+<div class="card fruit rare" onclick="showPopup('Barrier','Rare')">Barrier</div>
+<div class="card fruit rare" onclick="showPopup('Ghost','Rare')">Ghost</div>
+<div class="card fruit rare" onclick="showPopup('Diamond','Rare')">Diamond</div>
+<div class="card fruit rare" onclick="showPopup('Dark','Rare')">Dark</div>
+<div class="card fruit rare" onclick="showPopup('Sand','Rare')">Sand</div>
+<div class="card fruit rare" onclick="showPopup('Ice','Rare')">Ice</div>
+<div class="card fruit rare" onclick="showPopup('Flame','Rare')">Flame</div>
+<div class="card fruit rare" onclick="showPopup('Falcon','Rare')">Falcon</div>
+
+<!-- COMMON -->
+<div class="card fruit common" onclick="showPopup('Rocket','Common')">Rocket</div>
+<div class="card fruit common" onclick="showPopup('Spin','Common')">Spin</div>
+<div class="card fruit common" onclick="showPopup('Chop','Common')">Chop</div>
+<div class="card fruit common" onclick="showPopup('Spring','Common')">Spring</div>
+<div class="card fruit common" onclick="showPopup('Bomb','Common')">Bomb</div>
+<div class="card fruit common" onclick="showPopup('Smoke','Common')">Smoke</div>
+<div class="card fruit common" onclick="showPopup('Spike','Common')">Spike</div>
+
+</div>
+</div>
+
+</div>
+
+<div id="popup" onclick="closePopup()">
+<div id="popupContent">
+<h3 id="popupTitle"></h3>
+<p id="popupText"></p>
+<button onclick="closePopup()">Close</button>
+</div>
+</div>
+
+<script>
+let xp=0,level=1,bossHP=100,inventory=[];
+
+function login(){
+let name=document.getElementById("username").value;
+if(name=="")return;
+localStorage.setItem("player",name);
+document.getElementById("playerName").innerText=name;
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+
+if(localStorage.getItem("player")){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("playerName").innerText=localStorage.getItem("player");
+}
+
+function gainXP(){
+xp+=20;
+if(xp>=100){
+xp=0;level++;
+document.getElementById("level").innerText=level;
+unlockAchievement("Level Up");
+}
+document.getElementById("xpFill").style.width=xp+"%";
+}
+
+function attackBoss(){
+bossHP-=10;
+if(bossHP<=0){
+bossHP=100;
+unlockAchievement("Boss Slayer");
+addItem("Boss Trophy");
+alert("Boss defeated!");
+}
+document.getElementById("bossFill").style.width=bossHP+"%";
+}
+
+function trade(){
+let fruit=document.getElementById("tradeFruit").value;
+addItem(fruit);
+document.getElementById("tradeResult").innerText="Traded "+fruit;
+unlockAchievement("Trader");
+}
+
+function addItem(item){
+inventory.push(item);
+document.getElementById("inventory").innerText=inventory.join(", ");
+}
+
+function unlockAchievement(text){
+document.getElementById("achievements").innerHTML+=" <span class='badge'>"+text+"</span>";
+}
+
+function toggleDark(){document.body.classList.toggle("dark");}
+function setTheme(color){document.documentElement.style.setProperty('--main',color);}
+
+function showPopup(name,rarity){
+document.getElementById("popup").style.display="flex";
+document.getElementById("popupTitle").innerText=name;
+document.getElementById("popupText").innerText="Rarity: "+rarity+" fruit with unique abilities.";
+}
+
+function closePopup(){document.getElementById("popup").style.display="none";}
+
+function searchFruit(){
+let input=document.getElementById("search").value.toLowerCase();
+let fruits=document.getElementsByClassName("fruit");
+for(let i=0;i<fruits.length;i++){
+let name=fruits[i].innerText.toLowerCase();
+fruits[i].style.display=name.includes(input)?"block":"none";
+}
+}
+
+function filterFruit(type){
+let fruits=document.getElementsByClassName("fruit");
+for(let i=0;i<fruits.length;i++){
+if(type=="all"||fruits[i].classList.contains(type)){
+fruits[i].style.display="block";
+}else{
+fruits[i].style.display="none";
+}
+}
+}
+</script>
+
+</body>
+</html>
